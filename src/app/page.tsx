@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CostBreakdown } from "@/components/CostBreakdown";
+import { PlainEnglishIntake } from "@/components/PlainEnglishIntake";
 import { WorkloadForm } from "@/components/WorkloadForm";
 import {
   WorkloadLineInput,
@@ -54,6 +55,7 @@ function isValidStoredLines(data: unknown): data is WorkloadLineInput[] {
 export default function HomePage() {
   const [lines, setLines] = useState<WorkloadLineInput[]>(DEFAULT_WORKLOAD);
   const [hydrated, setHydrated] = useState(false);
+  const manualSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -89,6 +91,10 @@ export default function HomePage() {
     setLines(DEFAULT_WORKLOAD);
   };
 
+  const handleFallbackToManual = () => {
+    manualSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14 space-y-10">
       <header className="space-y-3">
@@ -106,11 +112,18 @@ export default function HomePage() {
         </p>
       </header>
 
-      <WorkloadForm
-        lines={lines}
-        onChange={setLines}
-        onResetExample={handleResetExample}
+      <PlainEnglishIntake
+        onApplyLines={(extracted) => setLines(extracted)}
+        onFallbackToManual={handleFallbackToManual}
       />
+
+      <div ref={manualSectionRef}>
+        <WorkloadForm
+          lines={lines}
+          onChange={setLines}
+          onResetExample={handleResetExample}
+        />
+      </div>
 
       <CostBreakdown result={portfolioResult} />
     </main>

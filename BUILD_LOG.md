@@ -13,3 +13,10 @@
 **Learned:** How Next.js App Router works (first time using it), and how prompt caching (minimum cacheable token thresholds + read/write rates) and 24-hour batch pricing discounts interact in a sequential waterfall so savings aren't double-counted.
 **Stuck on:** Getting replies and scheduling the 3 real customer conversations with people who pay for LLM APIs.
 **Tomorrow:** Follow up on customer outreach to book the 3 interviews, and implement the plain-English AI intake feature (`/api/intake` with schema validation, fallback to the manual form, and `PROMPTS.md`).
+
+## Day 3 — 2026-12-20
+**Hours worked:** 1.5
+**Shipped today:** Built the plain-English AI intake feature (`POST /api/intake` using Gemini 2.5 Flash, Zod schema validation in `src/lib/intake-schema.ts`, per-IP rate limiting + hard daily spend cap in `src/lib/rate-limit.ts`, and the review-before-calculate UI with "Inferred" badges and manual fallback in `src/components/PlainEnglishIntake.tsx`), added 4 unit tests (`src/lib/intake-schema.test.ts`), and documented prompts in `PROMPTS.md`. Also completed my first real customer conversation (a user building websites with OpenAI Codex).
+**Learned:** How to configure and safely use Gemini API keys server-side without exposing secrets in the client bundle or git, and how real developers actually use LLM tools like OpenAI Codex in their workflow.
+**Stuck on:** Waiting for replies to schedule the remaining 2 customer conversations.
+**Tomorrow:** Follow up to book the remaining 2 customer interviews, and build lead capture, backend storage, transactional email, and shareable report URLs with dynamic Open Graph images.
