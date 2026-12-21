@@ -20,3 +20,10 @@
 **Learned:** How to configure and safely use Gemini API keys server-side without exposing secrets in the client bundle or git, and how real developers actually use LLM tools like OpenAI Codex in their workflow.
 **Stuck on:** Waiting for replies to schedule the remaining 2 customer conversations.
 **Tomorrow:** Follow up to book the remaining 2 customer interviews, and build lead capture, backend storage, transactional email, and shareable report URLs with dynamic Open Graph images.
+
+## Day 4 — 2026-12-21
+**Hours worked:** 1
+**Shipped today:** Built post-results lead capture (`src/components/LeadCaptureCard.tsx`), Postgres report storage with local dev fallback (`src/lib/db.ts`), Resend transactional email (`src/lib/email.ts`), `POST /api/reports` with per-IP rate limiting and honeypot check (`src/app/api/reports/route.ts`), public PII-stripped report pages (`/r/[id]`), dynamic Open Graph images (`src/app/r/[id]/opengraph-image.tsx`), and 2 PII-stripping/schema unit tests (`src/lib/report-schema.test.ts`).
+**Learned:** How Next.js App Router generates dynamic Open Graph social preview PNGs on demand using `next/og` (`ImageResponse`), and how to enforce PII stripping at the data-access layer (`toPublicReport`) so email and company name never leak on public URLs.
+**Stuck on:** Nothing blocking today.
+**Tomorrow:** Deploy live (Vercel + Postgres + Resend), verify Lighthouse mobile scores, finish the remaining 2 customer conversations, and write the required engineering & entrepreneurial docs (`ARCHITECTURE.md`, `TESTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`).
