@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CostBreakdown } from "@/components/CostBreakdown";
+import { LandingFaqAndProof } from "@/components/LandingFaqAndProof";
 import { LeadCaptureCard } from "@/components/LeadCaptureCard";
 import { PlainEnglishIntake } from "@/components/PlainEnglishIntake";
 import { WorkloadForm } from "@/components/WorkloadForm";
@@ -129,6 +130,8 @@ export default function HomePage() {
       <CostBreakdown result={portfolioResult} />
 
       <LeadCaptureCard lines={lines} result={portfolioResult} />
+
+      <LandingFaqAndProof />
     </main>
   );
 }

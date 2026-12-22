@@ -27,3 +27,10 @@
 **Learned:** How Next.js App Router generates dynamic Open Graph social preview PNGs on demand using `next/og` (`ImageResponse`), and how to enforce PII stripping at the data-access layer (`toPublicReport`) so email and company name never leak on public URLs.
 **Stuck on:** Nothing blocking today.
 **Tomorrow:** Deploy live (Vercel + Postgres + Resend), verify Lighthouse mobile scores, finish the remaining 2 customer conversations, and write the required engineering & entrepreneurial docs (`ARCHITECTURE.md`, `TESTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, `METRICS.md`).
+
+## Day 5 — 2026-12-22
+**Hours worked:** 2.5
+**Shipped today:** Wrote all required engineering and entrepreneurial docs (`ARCHITECTURE.md`, `TESTS.md`, `README.md` with 5 trade-offs, `GTM.md`, `UNIT_ECONOMICS.md`, `LANDING_COPY.md`, and `METRICS.md`), added the mocked social proof block and 5-question accessible FAQ (`src/components/LandingFaqAndProof.tsx`) to the landing page, and configured `metadataBase` in `src/app/layout.tsx` for Open Graph URLs. Verified all 14 tests, lint, type-check, and production build pass.
+**Learned:** Working backwards from `$1M ARR` in `UNIT_ECONOMICS.md` made it obvious why DAU is the wrong metric for a quarterly cost-audit tool—qualified `>$1,000/mo` savings leads per week is what actually connects product usage to Meterline's revenue. Also learned how Next.js uses `metadataBase` to resolve relative OG image URLs cleanly in production.
+**Stuck on:** Still following up to complete the remaining 2 real customer conversations and waiting to wire up production Postgres + Resend env vars on Vercel tomorrow.
+**Tomorrow:** Deploy live on Vercel with Postgres and Resend, run Lighthouse mobile checks (`Performance >= 85`, `Accessibility >= 90`, `Best Practices >= 90`), capture 3+ screenshots and a short demo video for `README.md`, write `CUSTOMER_CONVERSATIONS.md` from my real interview notes, and finish `RETRO.md` + Day 6 build log.
