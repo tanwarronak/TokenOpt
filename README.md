@@ -3,7 +3,7 @@
 TokenOpt is a free, zero-login web app that helps engineering leads and technical founders audit their monthly LLM API spend across six providers (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq hosted open-weight models). Visitors can describe their workloads in plain English or enter monthly volumes directly to get an instant, deterministic breakdown across model downgrades, prompt caching, 24-hour batch pricing, smart routing, and Meterline committed capacity—plus a PII-stripped shareable report URL with a dynamic Open Graph savings card.
 
 - **Live Deployed URL:** [https://tokenopt.campusloop.shop](https://tokenopt.campusloop.shop)
-- **Demo Video:** _[Add 1–2 min walkthrough video link]_
+- **Demo Video:** [Watch 1-Min Walkthrough (Google Drive)](https://drive.google.com/file/d/1wjbWd9J0oHGTpim4LFwDYU5kdXyypqjL/view?usp=sharing)
 
 ---
 
