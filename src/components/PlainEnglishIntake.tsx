@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertTriangle,
-  Check,
-  Loader2,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Check, Loader2, Sparkles, Wand2, X } from "lucide-react";
 import {
   QUALITY_REQUIREMENT_LABELS,
   QualityRequirement,
@@ -31,8 +25,20 @@ interface PlainEnglishIntakeProps {
   onFallbackToManual: () => void;
 }
 
-const EXAMPLE_PROMPT =
-  "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.";
+const PRESET_PROMPTS = [
+  {
+    title: "Support Bot + Ticket Tagger",
+    text: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.",
+  },
+  {
+    title: "RAG Search + Nightly Summaries",
+    text: "We use Claude Opus for a customer RAG Q&A assistant (~80k queries/month with shared doc context) plus a batch job summarising 30k call transcripts every night.",
+  },
+  {
+    title: "Coding Agent Heavy",
+    text: "Our dev tool runs 25k multi-step coding agent sessions a month on Claude Opus with large repo context, plus 150k fast PR title classifications on GPT-6.2 Sol.",
+  },
+];
 
 const PROVIDER_ORDER: ProviderId[] = [
   "openai",
@@ -52,7 +58,7 @@ function InferredBadge({
 }) {
   if (!line.inferredFields.includes(field)) return null;
   return (
-    <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+    <span className="ml-1.5 inline-flex items-center rounded-md border border-amber-400/30 bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
       Inferred
     </span>
   );
@@ -135,29 +141,42 @@ export function PlainEnglishIntake({
   return (
     <section
       aria-labelledby="ai-intake-heading"
-      className="rounded-xl border border-emerald-200 bg-white p-5 shadow-sm space-y-4"
+      className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-slate-900/80 p-5 sm:p-6 shadow-xl shadow-black/30 backdrop-blur-sm space-y-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
           <h2
             id="ai-intake-heading"
-            className="flex items-center gap-2 text-base font-bold text-slate-900"
+            className="flex items-center gap-2 text-base font-bold text-white"
           >
-            <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-400">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
             Quick Start: Describe Your Workload in Plain English
           </h2>
-          <p className="text-xs text-slate-600">
-            Don&apos;t know your exact token counts? Describe your stack and
-            we&apos;ll extract the fields for you to review before calculating.
+          <p className="text-xs text-slate-300">
+            Don&apos;t know your exact token counts? Type your stack in plain
+            English and review every inferred number before cost math runs.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setDescription(EXAMPLE_PROMPT)}
-          className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-        >
-          Try Example
-        </button>
+      </div>
+
+      {/* 1-click preset chips */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Try a preset:
+        </span>
+        {PRESET_PROMPTS.map((preset) => (
+          <button
+            key={preset.title}
+            type="button"
+            onClick={() => setDescription(preset.text)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-950/80 px-3 py-1 text-xs font-medium text-slate-200 transition hover:border-emerald-400/60 hover:text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          >
+            <Wand2 className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+            {preset.title}
+          </button>
+        ))}
       </div>
 
       <form onSubmit={handleExtract} className="space-y-3">
@@ -171,14 +190,15 @@ export function PlainEnglishIntake({
             maxLength={INTAKE_MAX_INPUT_CHARS}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder={EXAMPLE_PROMPT}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+            placeholder={PRESET_PROMPTS[0].text}
+            className="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30"
           />
-          <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
             <span>
-              AI is only used for extraction—all cost math is deterministic.
+              AI is used <strong className="text-slate-200">only</strong> for
+              extraction—every dollar calculation is 100% deterministic.
             </span>
-            <span>
+            <span className="font-mono-num text-slate-400">
               {description.length} / {INTAKE_MAX_INPUT_CHARS}
             </span>
           </div>
@@ -188,11 +208,14 @@ export function PlainEnglishIntake({
           <button
             type="submit"
             disabled={loading || description.trim().length < 5}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-45 focus:outline-none focus:ring-2 focus:ring-emerald-300"
           >
             {loading ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="h-3.5 w-3.5 animate-spin"
+                  aria-hidden="true"
+                />
                 Extracting Fields...
               </>
             ) : (
@@ -208,15 +231,15 @@ export function PlainEnglishIntake({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-950/40 p-3.5 text-xs text-amber-100"
         >
           <AlertTriangle
-            className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <p className="font-semibold">{errorMsg}</p>
-            <p className="text-amber-800">
+            <p className="font-semibold text-amber-200">{errorMsg}</p>
+            <p className="text-amber-200/80">
               You can edit or enter your workload lines directly in the manual
               form below.
             </p>
@@ -226,15 +249,15 @@ export function PlainEnglishIntake({
 
       {/* Review & Edit Extracted Fields BEFORE Cost Calculation */}
       {draftLines && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50/40 p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
+        <div className="rounded-xl border border-amber-400/40 bg-slate-950/90 p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-white">
                 Review Extracted Fields Before Calculating
               </h3>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-300">
                 Fields marked{" "}
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                <span className="rounded border border-amber-400/30 bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
                   Inferred
                 </span>{" "}
                 were estimated from your description. Edit anything before
@@ -245,7 +268,7 @@ export function PlainEnglishIntake({
               type="button"
               onClick={() => setDraftLines(null)}
               aria-label="Discard extracted fields"
-              className="rounded-md p-1 text-slate-500 hover:bg-slate-200"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -255,11 +278,11 @@ export function PlainEnglishIntake({
             {draftLines.map((line) => (
               <div
                 key={line.id}
-                className="rounded-lg border border-slate-200 bg-white p-3 space-y-3"
+                className="rounded-xl border border-slate-800 bg-slate-900/80 p-3.5 space-y-3"
               >
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Label
                     </label>
                     <input
@@ -268,12 +291,12 @@ export function PlainEnglishIntake({
                       onChange={(e) =>
                         updateDraftLine(line.id, { label: e.target.value })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Model
                       <InferredBadge line={line} field="modelId" />
                     </label>
@@ -282,7 +305,7 @@ export function PlainEnglishIntake({
                       onChange={(e) =>
                         updateDraftLine(line.id, { modelId: e.target.value })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     >
                       {PROVIDER_ORDER.map((provider) => (
                         <optgroup
@@ -302,7 +325,7 @@ export function PlainEnglishIntake({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Task Type
                       <InferredBadge line={line} field="taskType" />
                     </label>
@@ -313,7 +336,7 @@ export function PlainEnglishIntake({
                           taskType: e.target.value as TaskType,
                         })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     >
                       {(Object.keys(TASK_TYPE_LABELS) as TaskType[]).map(
                         (t) => (
@@ -326,7 +349,7 @@ export function PlainEnglishIntake({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Quality Requirement
                       <InferredBadge line={line} field="qualityRequirement" />
                     </label>
@@ -338,7 +361,7 @@ export function PlainEnglishIntake({
                             .value as QualityRequirement,
                         })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     >
                       {(
                         Object.keys(
@@ -353,7 +376,7 @@ export function PlainEnglishIntake({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Requests / Mo
                       <InferredBadge line={line} field="requestsPerMonth" />
                     </label>
@@ -369,12 +392,12 @@ export function PlainEnglishIntake({
                           ),
                         })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="font-mono-num mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Avg Input Tokens
                       <InferredBadge line={line} field="avgInputTokens" />
                     </label>
@@ -390,12 +413,12 @@ export function PlainEnglishIntake({
                           ),
                         })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="font-mono-num mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-700">
+                    <label className="block text-[11px] font-semibold text-slate-300">
                       Avg Output Tokens
                       <InferredBadge line={line} field="avgOutputTokens" />
                     </label>
@@ -411,13 +434,13 @@ export function PlainEnglishIntake({
                           ),
                         })
                       }
-                      className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                      className="font-mono-num mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700">
+                      <label className="block text-[11px] font-semibold text-slate-300">
                         Prefix %
                         <InferredBadge
                           line={line}
@@ -432,15 +455,17 @@ export function PlainEnglishIntake({
                         onChange={(e) =>
                           updateDraftLine(line.id, {
                             repeatedPrefixShare:
-                              Math.max(0, Math.min(100, Number(e.target.value) || 0)) /
-                              100,
+                              Math.max(
+                                0,
+                                Math.min(100, Number(e.target.value) || 0)
+                              ) / 100,
                           })
                         }
-                        className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                        className="font-mono-num mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700">
+                      <label className="block text-[11px] font-semibold text-slate-300">
                         Batch %
                         <InferredBadge line={line} field="batchableShare" />
                       </label>
@@ -452,11 +477,13 @@ export function PlainEnglishIntake({
                         onChange={(e) =>
                           updateDraftLine(line.id, {
                             batchableShare:
-                              Math.max(0, Math.min(100, Number(e.target.value) || 0)) /
-                              100,
+                              Math.max(
+                                0,
+                                Math.min(100, Number(e.target.value) || 0)
+                              ) / 100,
                           })
                         }
-                        className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                        className="font-mono-num mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -469,17 +496,17 @@ export function PlainEnglishIntake({
             <button
               type="button"
               onClick={() => setDraftLines(null)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
             >
               Discard
             </button>
             <button
               type="button"
               onClick={handleConfirm}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-300"
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              Confirm & Calculate Cost
+              Confirm &amp; Calculate Cost
             </button>
           </div>
         </div>
@@ -487,4 +514,3 @@ export function PlainEnglishIntake({
     </section>
   );
 }
-

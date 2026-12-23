@@ -44,17 +44,17 @@ const FAQ_ITEMS = [
 
 export function LandingFaqAndProof() {
   return (
-    <div className="space-y-10 pt-4">
+    <div className="space-y-12 pt-4">
       {/* Social Proof (explicitly labeled as mocked) */}
       <section aria-labelledby="social-proof-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
             id="social-proof-heading"
-            className="text-lg font-bold text-slate-900"
+            className="text-lg font-bold text-white"
           >
             Built for Engineering Teams Watching Their AI Bill
           </h2>
-          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+          <span className="rounded-full border border-slate-700 bg-slate-900 px-3 py-0.5 text-[11px] font-semibold text-slate-300">
             Mocked Testimonials (Pre-Launch)
           </span>
         </div>
@@ -62,14 +62,14 @@ export function LandingFaqAndProof() {
           {MOCKED_QUOTES.map((item) => (
             <figure
               key={item.author}
-              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col justify-between gap-3"
+              className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-lg shadow-black/20 flex flex-col justify-between gap-4"
             >
-              <blockquote className="text-xs leading-relaxed text-slate-700">
+              <blockquote className="text-xs leading-relaxed text-slate-300">
                 &ldquo;{item.quote}&rdquo;
               </blockquote>
-              <figcaption className="text-xs">
-                <span className="font-bold text-slate-900">{item.author}</span>
-                <span className="block text-slate-500">{item.role}</span>
+              <figcaption className="border-t border-slate-800 pt-3 text-xs">
+                <span className="font-bold text-white">{item.author}</span>
+                <span className="block text-slate-400">{item.role}</span>
               </figcaption>
             </figure>
           ))}
@@ -77,23 +77,23 @@ export function LandingFaqAndProof() {
       </section>
 
       {/* Accessible Native-HTML FAQ */}
-      <section aria-labelledby="faq-heading" className="space-y-3">
-        <h2 id="faq-heading" className="text-lg font-bold text-slate-900">
+      <section id="faq" aria-labelledby="faq-heading" className="space-y-4">
+        <h2 id="faq-heading" className="text-lg font-bold text-white">
           Frequently Asked Questions
         </h2>
-        <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-slate-900/70 shadow-lg shadow-black/20">
           {FAQ_ITEMS.map((item) => (
-            <details key={item.q} className="group p-4">
-              <summary className="cursor-pointer list-none font-semibold text-sm text-slate-900 flex items-center justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded">
+            <details key={item.q} className="group p-4 sm:p-5">
+              <summary className="cursor-pointer list-none font-semibold text-sm text-white flex items-center justify-between gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded">
                 <span>{item.q}</span>
                 <span
                   aria-hidden="true"
-                  className="text-slate-400 transition-transform group-open:rotate-45 text-base font-bold"
+                  className="text-emerald-400 transition-transform group-open:rotate-45 text-lg font-bold"
                 >
                   +
                 </span>
               </summary>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600">
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
                 {item.a}
               </p>
             </details>
@@ -101,7 +101,7 @@ export function LandingFaqAndProof() {
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 pt-6 pb-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-800 pt-6 pb-8 text-center text-xs text-slate-400">
         TokenOpt by Meterline • Deterministic LLM API Cost Optimizer • Prices
         verified against official provider documentation.
       </footer>

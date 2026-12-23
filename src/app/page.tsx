@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Calculator, LockOpen, ShieldCheck, Zap } from "lucide-react";
 import { CostBreakdown } from "@/components/CostBreakdown";
 import { LandingFaqAndProof } from "@/components/LandingFaqAndProof";
 import { LeadCaptureCard } from "@/components/LeadCaptureCard";
@@ -94,44 +95,110 @@ export default function HomePage() {
   };
 
   const handleFallbackToManual = () => {
-    manualSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    manualSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14 space-y-10">
-      <header className="space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-          Free LLM Cost Audit • Powered by Meterline
+    <div className="min-h-screen">
+      {/* Sticky Top Navbar */}
+      <nav
+        aria-label="Primary"
+        className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/85 backdrop-blur-md"
+      >
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-slate-950 font-black text-sm shadow-md shadow-emerald-500/20">
+              T
+            </span>
+            <span className="text-base font-extrabold tracking-tight text-white">
+              TokenOpt
+            </span>
+            <span className="hidden sm:inline-flex items-center rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+              by Meterline
+            </span>
+          </div>
+
+          <div className="flex items-center gap-5 text-xs font-semibold text-slate-300">
+            <a href="#calculator" className="hover:text-emerald-300 transition">
+              Calculator
+            </a>
+            <a href="#methodology" className="hover:text-emerald-300 transition">
+              How Math Works
+            </a>
+            <a href="#faq" className="hover:text-emerald-300 transition">
+              FAQ
+            </a>
+          </div>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
-          Stop Overpaying for Frontier LLM APIs.
-        </h1>
-        <p className="max-w-2xl text-base text-slate-600 sm:text-lg">
-          Enter your monthly LLM workloads below. TokenOpt deterministically
-          calculates today&apos;s spend and defensible savings across model
-          downgrades, prompt caching, batch pricing, and smart routing—no login
-          required.
-        </p>
-      </header>
+      </nav>
 
-      <PlainEnglishIntake
-        onApplyLines={(extracted) => setLines(extracted)}
-        onFallbackToManual={handleFallbackToManual}
-      />
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14 space-y-10">
+        {/* Hero */}
+        <header className="space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1 text-xs font-semibold text-emerald-300">
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            Free LLM Cost Audit • Powered by Meterline
+          </div>
+          <h1 className="max-w-3xl text-3xl font-black tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
+            Stop Overpaying for{" "}
+            <span className="bg-gradient-to-r from-emerald-300 via-teal-300 to-sky-300 bg-clip-text text-transparent">
+              Frontier LLM APIs.
+            </span>
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Audit your LLM spend across 6 providers in 60 seconds. Get
+            deterministic downgrade, caching, batch, and routing savings—no
+            login required.
+          </p>
 
-      <div ref={manualSectionRef}>
-        <WorkloadForm
-          lines={lines}
-          onChange={setLines}
-          onResetExample={handleResetExample}
+          {/* 3-Chip Trust Strip */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1.5 font-medium">
+              <Calculator
+                className="h-3.5 w-3.5 text-emerald-400"
+                aria-hidden="true"
+              />
+              6 Providers • 18 Current Models
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1.5 font-medium">
+              <ShieldCheck
+                className="h-3.5 w-3.5 text-teal-400"
+                aria-hidden="true"
+              />
+              Zero Double-Counting Math
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1.5 font-medium">
+              <LockOpen
+                className="h-3.5 w-3.5 text-sky-400"
+                aria-hidden="true"
+              />
+              No Login Required
+            </span>
+          </div>
+        </header>
+
+        <PlainEnglishIntake
+          onApplyLines={(extracted) => setLines(extracted)}
+          onFallbackToManual={handleFallbackToManual}
         />
-      </div>
 
-      <CostBreakdown result={portfolioResult} />
+        <div ref={manualSectionRef}>
+          <WorkloadForm
+            lines={lines}
+            onChange={setLines}
+            onResetExample={handleResetExample}
+          />
+        </div>
 
-      <LeadCaptureCard lines={lines} result={portfolioResult} />
+        <CostBreakdown result={portfolioResult} />
 
-      <LandingFaqAndProof />
-    </main>
+        <LeadCaptureCard lines={lines} result={portfolioResult} />
+
+        <LandingFaqAndProof />
+      </main>
+    </div>
   );
 }

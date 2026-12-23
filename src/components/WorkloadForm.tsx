@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Layers, Plus, RotateCcw, Trash2 } from "lucide-react";
 import {
   QUALITY_REQUIREMENT_LABELS,
   QualityRequirement,
@@ -29,6 +29,31 @@ const PROVIDER_ORDER: ProviderId[] = [
   "deepseek",
   "groq",
 ];
+
+const PROVIDER_DOT_COLORS: Record<ProviderId, string> = {
+  openai: "bg-emerald-400",
+  anthropic: "bg-amber-400",
+  google: "bg-sky-400",
+  mistral: "bg-orange-400",
+  deepseek: "bg-indigo-400",
+  groq: "bg-rose-400",
+};
+
+const QUALITY_OPTIONS: Array<{
+  value: QualityRequirement;
+  shortLabel: string;
+}> = [
+  { value: "must_stay_frontier", shortLabel: "Frontier" },
+  { value: "good_enough", shortLabel: "Good enough" },
+  { value: "cheapest_that_works", shortLabel: "Cheapest" },
+];
+
+function formatCompactTokens(total: number): string {
+  if (total >= 1_000_000_000) return `${(total / 1_000_000_000).toFixed(1)}B`;
+  if (total >= 1_000_000) return `${(total / 1_000_000).toFixed(1)}M`;
+  if (total >= 1_000) return `${(total / 1_000).toFixed(0)}K`;
+  return `${Math.round(total)}`;
+}
 
 export function createEmptyLine(index: number): WorkloadLineInput {
   return {
@@ -66,17 +91,22 @@ export function WorkloadForm({
   };
 
   return (
-    <section aria-labelledby="workload-heading" className="space-y-4">
+    <section
+      id="calculator"
+      aria-labelledby="workload-heading"
+      className="space-y-4"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2
             id="workload-heading"
-            className="text-xl font-bold text-slate-900"
+            className="flex items-center gap-2 text-xl font-bold text-white"
           >
-            1. Describe Your LLM Workloads
+            <Layers className="h-5 w-5 text-emerald-400" aria-hidden="true" />
+            1. Your LLM Workloads
           </h2>
-          <p className="text-sm text-slate-600">
-            Add each feature or pipeline separately. Changes save automatically
+          <p className="text-sm text-slate-400">
+            Add each feature or batch pipeline separately. Saved automatically
             in your browser.
           </p>
         </div>
@@ -84,15 +114,15 @@ export function WorkloadForm({
           <button
             type="button"
             onClick={onResetExample}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Load Example
+            Reset Example
           </button>
           <button
             type="button"
             onClick={addLine}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add Workload Line
@@ -103,14 +133,20 @@ export function WorkloadForm({
       <div className="space-y-4">
         {lines.map((line, index) => {
           const selectedModel = getModelById(line.modelId);
+          const monthlyIn = line.requestsPerMonth * line.avgInputTokens;
+          const monthlyOut = line.requestsPerMonth * line.avgOutputTokens;
+          const dotColor = selectedModel
+            ? PROVIDER_DOT_COLORS[selectedModel.provider]
+            : "bg-slate-400";
+
           return (
             <div
               key={line.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg shadow-black/25 transition hover:border-slate-700"
             >
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-700">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono-num inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/15 text-xs font-bold text-emerald-300">
                     {index + 1}
                   </span>
                   <label htmlFor={`label-${line.id}`} className="sr-only">
@@ -124,20 +160,36 @@ export function WorkloadForm({
                       updateLine(line.id, { label: e.target.value })
                     }
                     placeholder="e.g., Support Chat Bot"
-                    className="rounded-md border border-slate-200 px-2.5 py-1 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="rounded-lg border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-sm font-semibold text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
                   />
+                  {selectedModel && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                      <span
+                        className={`h-2 w-2 rounded-full ${dotColor}`}
+                        aria-hidden="true"
+                      />
+                      {selectedModel.providerLabel}
+                    </span>
+                  )}
                 </div>
-                {lines.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeLine(line.id)}
-                    aria-label={`Remove ${line.label || `workload ${index + 1}`}`}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Remove
-                  </button>
-                )}
+
+                <div className="flex items-center gap-3">
+                  <span className="font-mono-num rounded-lg border border-slate-800 bg-slate-950/90 px-2.5 py-1 text-[11px] text-slate-300">
+                    {formatCompactTokens(monthlyIn)} in •{" "}
+                    {formatCompactTokens(monthlyOut)} out / mo
+                  </span>
+                  {lines.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeLine(line.id)}
+                      aria-label={`Remove ${line.label || `workload ${index + 1}`}`}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 focus:outline-none focus:ring-2 focus:ring-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -145,7 +197,7 @@ export function WorkloadForm({
                 <div className="sm:col-span-2 lg:col-span-1">
                   <label
                     htmlFor={`model-${line.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-300"
                   >
                     Current Model
                   </label>
@@ -155,7 +207,7 @@ export function WorkloadForm({
                     onChange={(e) =>
                       updateLine(line.id, { modelId: e.target.value })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
                   >
                     {PROVIDER_ORDER.map((provider) => (
                       <optgroup
@@ -174,7 +226,7 @@ export function WorkloadForm({
                     ))}
                   </select>
                   {selectedModel && (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="font-mono-num mt-1 text-[11px] text-slate-400">
                       ${selectedModel.inputPer1M}/1M in • $
                       {selectedModel.outputPer1M}/1M out
                     </p>
@@ -185,7 +237,7 @@ export function WorkloadForm({
                 <div>
                   <label
                     htmlFor={`task-${line.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-300"
                   >
                     Task Type
                   </label>
@@ -197,7 +249,7 @@ export function WorkloadForm({
                         taskType: e.target.value as TaskType,
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
                   >
                     {(Object.keys(TASK_TYPE_LABELS) as TaskType[]).map(
                       (task) => (
@@ -209,42 +261,51 @@ export function WorkloadForm({
                   </select>
                 </div>
 
-                {/* Quality Requirement */}
+                {/* Quality Requirement Segmented Pills */}
                 <div>
-                  <label
-                    htmlFor={`quality-${line.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                  <span
+                    id={`quality-label-${line.id}`}
+                    className="block text-xs font-semibold text-slate-300"
                   >
                     Quality Requirement
-                  </label>
-                  <select
-                    id={`quality-${line.id}`}
-                    value={line.qualityRequirement}
-                    onChange={(e) =>
-                      updateLine(line.id, {
-                        qualityRequirement: e.target
-                          .value as QualityRequirement,
-                      })
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby={`quality-label-${line.id}`}
+                    className="mt-1.5 grid grid-cols-3 gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1"
                   >
-                    {(
-                      Object.keys(
-                        QUALITY_REQUIREMENT_LABELS
-                      ) as QualityRequirement[]
-                    ).map((req) => (
-                      <option key={req} value={req}>
-                        {QUALITY_REQUIREMENT_LABELS[req]}
-                      </option>
-                    ))}
-                  </select>
+                    {QUALITY_OPTIONS.map((opt) => {
+                      const active = line.qualityRequirement === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          title={QUALITY_REQUIREMENT_LABELS[opt.value]}
+                          onClick={() =>
+                            updateLine(line.id, {
+                              qualityRequirement: opt.value,
+                            })
+                          }
+                          className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
+                            active
+                              ? "bg-emerald-400 text-slate-950 shadow-sm"
+                              : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                          }`}
+                        >
+                          {opt.shortLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {/* Requests per Month */}
                 <div>
                   <label
                     htmlFor={`reqs-${line.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-300"
                   >
                     Requests / Month
                   </label>
@@ -262,7 +323,7 @@ export function WorkloadForm({
                         ),
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="font-mono-num mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
                   />
                 </div>
 
@@ -270,7 +331,7 @@ export function WorkloadForm({
                 <div>
                   <label
                     htmlFor={`in-tokens-${line.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-300"
                   >
                     Avg Input Tokens / Req
                   </label>
@@ -288,7 +349,7 @@ export function WorkloadForm({
                         ),
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="font-mono-num mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
                   />
                 </div>
 
@@ -296,7 +357,7 @@ export function WorkloadForm({
                 <div>
                   <label
                     htmlFor={`out-tokens-${line.id}`}
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-300"
                   >
                     Avg Output Tokens / Req
                   </label>
@@ -314,20 +375,20 @@ export function WorkloadForm({
                         ),
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="font-mono-num mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
                   />
                 </div>
 
                 {/* Repeated Prefix Share */}
-                <div className="sm:col-span-1 lg:col-span-1">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 sm:col-span-1 lg:col-span-1">
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor={`prefix-${line.id}`}
-                      className="text-xs font-semibold text-slate-700"
+                      className="text-xs font-semibold text-slate-300"
                     >
-                      Repeated Prefix (System Prompt)
+                      Repeated Prefix
                     </label>
-                    <span className="text-xs font-bold text-emerald-700">
+                    <span className="font-mono-num text-xs font-bold text-emerald-400">
                       {Math.round(line.repeatedPrefixShare * 100)}%
                     </span>
                   </div>
@@ -343,9 +404,9 @@ export function WorkloadForm({
                         repeatedPrefixShare: Number(e.target.value) / 100,
                       })
                     }
-                    className="mt-2 w-full accent-emerald-600"
+                    className="mt-2 w-full accent-emerald-400"
                   />
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="font-mono-num mt-1 text-[11px] text-slate-400">
                     ~
                     {Math.round(
                       line.avgInputTokens * line.repeatedPrefixShare
@@ -355,15 +416,15 @@ export function WorkloadForm({
                 </div>
 
                 {/* Batchable Share */}
-                <div className="sm:col-span-1 lg:col-span-2">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 sm:col-span-1 lg:col-span-2">
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor={`batch-${line.id}`}
-                      className="text-xs font-semibold text-slate-700"
+                      className="text-xs font-semibold text-slate-300"
                     >
-                      Traffic That Can Wait Up to 24h (Batch)
+                      Traffic That Can Wait Up to 24h (Batch API)
                     </label>
-                    <span className="text-xs font-bold text-emerald-700">
+                    <span className="font-mono-num text-xs font-bold text-sky-400">
                       {Math.round(line.batchableShare * 100)}%
                     </span>
                   </div>
@@ -379,9 +440,9 @@ export function WorkloadForm({
                         batchableShare: Number(e.target.value) / 100,
                       })
                     }
-                    className="mt-2 w-full accent-emerald-600"
+                    className="mt-2 w-full accent-sky-400"
                   />
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-1 text-[11px] text-slate-400">
                     Async jobs, nightly evals, and bulk tagging qualify for
                     24-hour batch pricing.
                   </p>
@@ -394,4 +455,3 @@ export function WorkloadForm({
     </section>
   );
 }
-

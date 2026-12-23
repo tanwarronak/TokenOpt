@@ -73,99 +73,117 @@ export default async function PublicReportPage({ params }: PageProps) {
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14 space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Run your own audit
-        </Link>
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+    <div className="min-h-screen">
+      <nav
+        aria-label="Report navigation"
+        className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070b14]/85 backdrop-blur-md"
+      >
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-slate-950 font-black text-sm">
+              T
+            </span>
+            <span className="text-base font-extrabold tracking-tight text-white">
+              TokenOpt
+            </span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-400/50 hover:text-emerald-300"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Run Your Own Audit
+          </Link>
+        </div>
+      </nav>
+
+      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14 space-y-8">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-1 text-xs font-semibold text-emerald-300">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          Public Report • Email &amp; company stripped • {createdDate}
+          Public Shared Report • Email &amp; company stripped • {createdDate}
         </div>
-      </div>
 
-      <header className="space-y-2">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-          LLM Cost Optimisation Audit
-        </h1>
-        <p className="text-sm text-slate-600">
-          Deterministic breakdown across {report.lines.length} workload
-          {report.lines.length === 1 ? "" : "s"} using published provider API
-          pricing.
-        </p>
-      </header>
-
-      {/* Public Workload Inputs Summary (No PII) */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-3 text-sm font-bold text-slate-900">
-          Audited Workloads
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-3 font-semibold">Workload</th>
-                <th className="py-2 pr-3 font-semibold">Current Model</th>
-                <th className="py-2 pr-3 font-semibold">Task</th>
-                <th className="py-2 pr-3 font-semibold">Requests/mo</th>
-                <th className="py-2 font-semibold">Avg Tokens (In / Out)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {report.lines.map((line) => {
-                const model = getModelById(line.modelId);
-                return (
-                  <tr key={line.id}>
-                    <td className="py-2 pr-3 font-semibold text-slate-900">
-                      {line.label}
-                    </td>
-                    <td className="py-2 pr-3 text-slate-700">
-                      {model?.name ?? line.modelId}
-                    </td>
-                    <td className="py-2 pr-3 text-slate-600">
-                      {TASK_TYPE_LABELS[line.taskType]}
-                    </td>
-                    <td className="py-2 pr-3 font-medium text-slate-900">
-                      {line.requestsPerMonth.toLocaleString("en-US")}
-                    </td>
-                    <td className="py-2 text-slate-600">
-                      {line.avgInputTokens.toLocaleString("en-US")} /{" "}
-                      {line.avgOutputTokens.toLocaleString("en-US")}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <CostBreakdown result={report.result} />
-
-      {/* Growth Loop CTA */}
-      <section className="rounded-2xl bg-slate-900 p-6 text-white sm:p-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400">
-            Free • No Login Required
-          </p>
-          <h2 className="text-xl font-bold">
-            Wonder how much your team is overpaying for LLM APIs?
-          </h2>
+        <header className="space-y-2">
+          <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">
+            LLM Cost Optimisation Audit
+          </h1>
           <p className="text-sm text-slate-300">
-            Get a deterministic breakdown across 6 providers in 60 seconds.
+            Deterministic breakdown across {report.lines.length} workload
+            {report.lines.length === 1 ? "" : "s"} using published provider API
+            pricing.
           </p>
-        </div>
-        <Link
-          href="/"
-          className="inline-flex items-center rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400"
-        >
-          Audit My Stack →
-        </Link>
-      </section>
-    </main>
+        </header>
+
+        {/* Public Workload Inputs Summary (No PII) */}
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg shadow-black/25">
+          <h2 className="mb-3 text-sm font-bold text-white">
+            Audited Workloads
+          </h2>
+          <div className="overflow-x-auto rounded-xl border border-slate-800">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-950/90 text-slate-400">
+                <tr className="border-b border-slate-800">
+                  <th className="py-2.5 pl-3 pr-3 font-semibold">Workload</th>
+                  <th className="py-2.5 pr-3 font-semibold">Current Model</th>
+                  <th className="py-2.5 pr-3 font-semibold">Task</th>
+                  <th className="py-2.5 pr-3 font-semibold">Requests/mo</th>
+                  <th className="py-2.5 pr-3 font-semibold">
+                    Avg Tokens (In / Out)
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {report.lines.map((line) => {
+                  const model = getModelById(line.modelId);
+                  return (
+                    <tr key={line.id} className="bg-slate-900/40">
+                      <td className="py-2.5 pl-3 pr-3 font-semibold text-white">
+                        {line.label}
+                      </td>
+                      <td className="py-2.5 pr-3 text-slate-200">
+                        {model?.name ?? line.modelId}
+                      </td>
+                      <td className="py-2.5 pr-3 text-slate-300">
+                        {TASK_TYPE_LABELS[line.taskType]}
+                      </td>
+                      <td className="font-mono-num py-2.5 pr-3 font-semibold text-white">
+                        {line.requestsPerMonth.toLocaleString("en-US")}
+                      </td>
+                      <td className="font-mono-num py-2.5 pr-3 text-slate-300">
+                        {line.avgInputTokens.toLocaleString("en-US")} /{" "}
+                        {line.avgOutputTokens.toLocaleString("en-US")}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <CostBreakdown result={report.result} />
+
+        {/* Growth Loop CTA */}
+        <section className="rounded-2xl border border-emerald-400/30 bg-gradient-to-r from-slate-900 via-[#0b1324] to-emerald-950/50 p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4 shadow-xl shadow-black/30">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              Free • No Login Required
+            </p>
+            <h2 className="text-xl font-extrabold text-white">
+              Wonder how much your team is overpaying for LLM APIs?
+            </h2>
+            <p className="text-sm text-slate-300">
+              Get a deterministic breakdown across 6 providers in 60 seconds.
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-300"
+          >
+            Audit My Stack →
+          </Link>
+        </section>
+      </main>
+    </div>
   );
 }

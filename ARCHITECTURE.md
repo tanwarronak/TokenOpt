@@ -17,7 +17,7 @@ flowchart TD
         ZOD["Zod Schema Validator"]
     end
 
-    API_IN --> RL --> CAP -->|"10s timeout, JSON mode"| GEM["Gemini 2.5 Flash API"]
+    API_IN --> RL --> CAP -->|"10s timeout, JSON mode"| GEM["Gemini 3.5 Flash-Lite API"]
     GEM -->|"Raw JSON"| ZOD
     ZOD -->|"Valid lines + inferredFields"| REV["Review & Edit Panel (Before Cost Math)"]
     ZOD -->|"Error / Timeout / Cap Hit"| FB["Graceful Manual Form Fallback"]
@@ -42,7 +42,7 @@ flowchart TD
 1. **Plain-English Extraction (Optional AI Step):**
    - The visitor enters a description (up to 2,000 characters) and submits it to `POST /api/intake`.
    - The server route enforces per-IP rate limiting (10 reqs / 10 min) and the hard daily spend cap (`DAILY_LLM_SPEND_CAP_USD`, clamped to `<= $5.00/day`).
-   - Gemini 2.5 Flash (`temperature: 0.1`, `responseMimeType: "application/json"`, `maxOutputTokens: 1024`, `10s` timeout) extracts structured workload lines along with an `inferredFields` array listing every value it estimated.
+   - Gemini 3.5 Flash-Lite (`temperature: 0.1`, `responseMimeType: "application/json"`, `maxOutputTokens: 1024`, `10s` timeout) extracts structured workload lines along with an `inferredFields` array listing every value it estimated.
    - `parseAndValidateIntakeResponse()` strips accidental markdown fences and validates every field and `modelId` against `MODEL_CATALOG` using Zod.
    - If the API key is missing, the cap is hit, or validation fails, the route returns `{ fallback: true, error }` and the UI smoothly directs the visitor to the manual form.
 2. **Human Review Before Calculation:**
@@ -65,7 +65,7 @@ flowchart TD
 - **Zod:** Single source of truth for validating untrusted LLM JSON output and lead-capture payloads at runtime with TypeScript type inference.
 - **Vitest:** Fast, zero-config TypeScript unit testing for the deterministic cost engine, LLM schema parser, and PII sanitizer.
 - **Postgres (`pg`) + Resend REST API:** Standard SQL storage compatible with Neon or Supabase free tiers (auto-initializing the `reports` table), and lightweight `fetch`-based email dispatch with zero heavy SDK overhead.
-- **Gemini 2.5 Flash:** Low latency, native JSON output mode, and very low per-token cost (`~$0.004` conservative upper bound per extraction), keeping the `$5/day` safety cap trivially enforceable.
+- **Gemini 3.5 Flash-Lite:** Low latency, native JSON output mode, and very low per-token cost (`~$0.004` conservative upper bound per extraction), keeping the `$5/day` safety cap trivially enforceable.
 
 ---
 

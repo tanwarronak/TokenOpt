@@ -34,3 +34,10 @@
 **Learned:** Working backwards from `$1M ARR` in `UNIT_ECONOMICS.md` made it obvious why DAU is the wrong metric for a quarterly cost-audit tool—qualified `>$1,000/mo` savings leads per week is what actually connects product usage to Meterline's revenue. Also learned how Next.js uses `metadataBase` to resolve relative OG image URLs cleanly in production.
 **Stuck on:** Still following up to complete the remaining 2 real customer conversations and waiting to wire up production Postgres + Resend env vars on Vercel tomorrow.
 **Tomorrow:** Deploy live on Vercel with Postgres and Resend, run Lighthouse mobile checks (`Performance >= 85`, `Accessibility >= 90`, `Best Practices >= 90`), capture 3+ screenshots and a short demo video for `README.md`, write `CUSTOMER_CONVERSATIONS.md` from my real interview notes, and finish `RETRO.md` + Day 6 build log.
+
+## Day 6 — 2026-12-23
+**Hours worked:** 3
+**Shipped today:** Configured live `.env` keys (Gemini, Supabase Postgres, Resend), debugged and fixed the `gemini-2.5-flash` 404 deprecation by upgrading `POST /api/intake` to `gemini-3.5-flash-lite` (verified live extraction working), redesigned the entire app in high-contrast dark mode (`Plus Jakarta Sans` + `JetBrains Mono` `tabular-nums`, sticky navbar, 3 one-click intake presets, segmented quality pills, screenshot-ready Annual Savings hero card, and dark `/r/[id]` share page), and wrote `CUSTOMER_CONVERSATIONS.md` and `RETRO.md`.
+**Learned:** How to configure Supabase's Transaction Pooler URI (`port 6543`) for `pg`, how to diagnose masked upstream API errors (`HTTP 404` model deprecation behind a `502` fallback) without printing secrets, and how dark-mode FinOps typography (`tabular-nums`) dramatically improves visual polish.
+**Stuck on:** Only 1 of 3 customer outreach targets (Aditya Chauhan) completed a conversation in time; rather than fabricating the other two, I documented Conversation 1 honestly and noted the remaining outreach status transparently.
+**Tomorrow:** Push final commits to GitHub (verify green CI), deploy live on Vercel, run Lighthouse mobile audit, and add live URL + screenshots + demo video to `README.md`.

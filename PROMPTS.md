@@ -5,7 +5,7 @@ TokenOpt uses an LLM **only** for the Plain-English Intake feature (`POST /api/i
 ---
 
 ## Model & Parameters
-- **Model:** `gemini-2.5-flash` (Google Gemini REST API)
+- **Model:** `gemini-3.5-flash-lite` (Google Gemini REST API)
 - **Temperature:** `0.1` (low variance for deterministic field extraction)
 - **Response MIME type:** `application/json`
 - **Max output tokens:** `1024`
